@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { INITIAL_STATE } from "@/data/seed";
+import { DEMO_ACCOUNT, INITIAL_STATE } from "@/data/seed";
 import {
   Announcement,
   AnnouncementPriority,
@@ -11,6 +11,7 @@ import {
   EventPulseState,
   NotificationItem,
   Registration,
+  UserAccount,
 } from "@/types/event";
 import {
   generateId,
@@ -18,8 +19,8 @@ import {
   getActiveConfirmedCount,
 } from "@/lib/utils";
 
-const STORAGE_KEY = "eventpulse_state_v3";
-const CHANNEL_NAME = "eventpulse_sync_v3";
+const STORAGE_KEY = "eventpulse_state_v4";
+const CHANNEL_NAME = "eventpulse_sync_v4";
 
 export interface RegisterPayload {
   eventId: string;
@@ -59,6 +60,10 @@ export function useEventStore() {
               parsed.followedEventIds ?? INITIAL_STATE.followedEventIds,
             followedCategories:
               parsed.followedCategories ?? INITIAL_STATE.followedCategories,
+            currentUser:
+              parsed.currentUser !== undefined
+                ? parsed.currentUser
+                : INITIAL_STATE.currentUser,
           });
         }
       } else {
@@ -139,6 +144,40 @@ export function useEventStore() {
     },
     [commit]
   );
+
+  const signInDemo = useCallback(() => {
+    commit((prev) => ({
+      ...prev,
+      currentUser: DEMO_ACCOUNT,
+      activeParticipantEmail: DEMO_ACCOUNT.email,
+    }));
+  }, [commit]);
+
+  const signInCustom = useCallback(
+    (payload: { name: string; email: string; affiliation: string }) => {
+      const cleanEmail = payload.email.trim().toLowerCase();
+      const user: UserAccount = {
+        name: payload.name.trim(),
+        email: cleanEmail,
+        affiliation: payload.affiliation.trim() || "Guest Participant",
+        isDemo: false,
+      };
+      commit((prev) => ({
+        ...prev,
+        currentUser: user,
+        activeParticipantEmail: cleanEmail,
+      }));
+    },
+    [commit]
+  );
+
+  const signOut = useCallback(() => {
+    commit((prev) => ({
+      ...prev,
+      currentUser: null,
+      activeParticipantEmail: "",
+    }));
+  }, [commit]);
 
   const toggleFollowEvent = useCallback(
     (eventId: string): boolean => {
@@ -244,6 +283,12 @@ export function useEventStore() {
 
       commit((prev) => ({
         ...prev,
+        currentUser: prev.currentUser ?? {
+          name: newReg.participantName,
+          email: cleanEmail,
+          affiliation: newReg.affiliation,
+          isDemo: false,
+        },
         activeParticipantEmail: cleanEmail,
         registrations: [newReg, ...prev.registrations],
       }));
@@ -635,6 +680,9 @@ export function useEventStore() {
     hydrated,
     setAppearance,
     setActiveParticipantEmail,
+    signInDemo,
+    signInCustom,
+    signOut,
     toggleFollowEvent,
     toggleFollowCategory,
     markNotificationSeen,

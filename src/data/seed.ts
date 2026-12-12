@@ -1,7 +1,15 @@
-import { EventPulseState } from "@/types/event";
+import { EventPulseState, UserAccount } from "@/types/event";
+
+export const DEMO_ACCOUNT: UserAccount = {
+  name: "Aarav Sharma",
+  email: "aarav.sharma@campus.edu",
+  affiliation: "B.Tech CSE, Year 3",
+  isDemo: true,
+};
 
 export const INITIAL_STATE: EventPulseState = {
-  activeParticipantEmail: "aarav.sharma@campus.edu",
+  currentUser: DEMO_ACCOUNT,
+  activeParticipantEmail: DEMO_ACCOUNT.email,
   appearance: {
     theme: "gx-classic",
     mode: "dark",

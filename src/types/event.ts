@@ -102,6 +102,13 @@ export interface NotificationItem {
   createdAt: string;
 }
 
+export interface UserAccount {
+  name: string;
+  email: string;
+  affiliation: string;
+  isDemo: boolean;
+}
+
 export interface EventPulseState {
   events: EventItem[];
   registrations: Registration[];
@@ -110,6 +117,7 @@ export interface EventPulseState {
   seenNotificationIds: string[];
   followedEventIds: string[];
   followedCategories: EventCategory[];
+  currentUser: UserAccount | null;
   activeParticipantEmail: string;
   appearance: AppearanceSettings;
 }

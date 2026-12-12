@@ -25,6 +25,7 @@ import {
   EventCategory,
   EventItem,
   Registration,
+  UserAccount,
 } from "@/types/event";
 import {
   COVER_THEMES,
@@ -46,13 +47,14 @@ interface ParticipantHubProps {
   registrations: Registration[];
   announcements: Announcement[];
   activeEmail: string;
+  currentUser: UserAccount | null;
   followedEventIds: string[];
   followedCategories: EventCategory[];
   externalEventId?: string | null;
   onClearExternalEvent?: () => void;
+  onOpenAccount: () => void;
   onToggleFollowEvent: (eventId: string) => boolean;
   onToggleFollowCategory: (cat: EventCategory) => boolean;
-  onChangeActiveEmail: (email: string) => void;
   onRegister: (payload: RegisterPayload) => ActionResult;
   onCancelRegistration: (id: string) => ActionResult;
   onToast: (msg: string, ok?: boolean) => void;
@@ -72,13 +74,14 @@ export function ParticipantHub({
   registrations,
   announcements,
   activeEmail,
+  currentUser,
   followedEventIds,
   followedCategories,
   externalEventId,
   onClearExternalEvent,
+  onOpenAccount,
   onToggleFollowEvent,
   onToggleFollowCategory,
-  onChangeActiveEmail,
   onRegister,
   onCancelRegistration,
   onToast,
@@ -99,7 +102,6 @@ export function ParticipantHub({
     event: EventItem;
     registration: Registration;
   } | null>(null);
-  const [emailInput, setEmailInput] = useState(activeEmail);
   const [confirmCancelTarget, setConfirmCancelTarget] = useState<{
     reg: Registration;
     eventTitle: string;
@@ -202,13 +204,6 @@ export function ParticipantHub({
   const handleCancel = (regId: string) => {
     const res = onCancelRegistration(regId);
     onToast(res.message, res.ok);
-  };
-
-  const handleApplyEmail = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!emailInput.trim()) return;
-    onChangeActiveEmail(emailInput);
-    onToast(`Switched participant view to ${emailInput.trim().toLowerCase()}`);
   };
 
   return (
@@ -726,38 +721,49 @@ export function ParticipantHub({
         /* MY PASSES & UPDATES VIEW */
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           <div className="space-y-4 lg:col-span-7">
-            <form
-              onSubmit={handleApplyEmail}
-              className="gx-card flex flex-col gap-2 rounded-2xl p-4 sm:flex-row sm:items-center sm:justify-between"
-            >
-              <div className="text-xs" style={{ color: "var(--gx-muted)" }}>
-                Showing passes & updates for{" "}
-                <span className="font-bold" style={{ color: "var(--gx-text)" }}>
-                  {activeEmail}
-                </span>
-              </div>
-              <div className="flex gap-2">
-                <input
-                  type="email"
-                  value={emailInput}
-                  onChange={(e) => setEmailInput(e.target.value)}
-                  placeholder="Enter your registered email"
-                  className="rounded-xl border px-3 py-1.5 text-xs outline-none"
-                  style={{
-                    borderColor: "var(--gx-border)",
-                    backgroundColor: "var(--gx-input-bg)",
-                    color: "var(--gx-text)",
-                  }}
-                />
-                <button
-                  type="submit"
-                  className="rounded-xl px-3.5 py-1.5 text-xs font-bold text-white"
-                  style={{ backgroundColor: "var(--gx-accent)" }}
-                >
-                  Switch
-                </button>
-              </div>
-            </form>
+            <div className="gx-card flex flex-col gap-3 rounded-2xl p-4 sm:flex-row sm:items-center sm:justify-between">
+              {currentUser ? (
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-extrabold">
+                      Welcome, {currentUser.name}
+                    </span>
+                    {currentUser.isDemo && (
+                      <span
+                        className="rounded px-1.5 py-0.5 text-[10px] font-black uppercase tracking-wider"
+                        style={{
+                          backgroundColor: "var(--gx-accent-soft)",
+                          color: "var(--gx-accent)",
+                        }}
+                      >
+                        Demo Account
+                      </span>
+                    )}
+                  </div>
+                  <div className="text-xs" style={{ color: "var(--gx-muted)" }}>
+                    {currentUser.email} · {currentUser.affiliation}
+                  </div>
+                </div>
+              ) : (
+                <div>
+                  <div className="text-sm font-bold">Not Signed In</div>
+                  <div className="text-xs" style={{ color: "var(--gx-muted)" }}>
+                    Sign in with the Demo Account or your own email to view your passes.
+                  </div>
+                </div>
+              )}
+              <button
+                type="button"
+                onClick={onOpenAccount}
+                className="shrink-0 rounded-xl px-4 py-2 text-xs font-bold text-white transition hover:opacity-90"
+                style={{
+                  backgroundColor: "var(--gx-accent)",
+                  boxShadow: "0 0 14px -4px var(--gx-accent-glow)",
+                }}
+              >
+                {currentUser ? "Switch / Account" : "Sign In"}
+              </button>
+            </div>
 
             {myRegistrations.length === 0 ? (
               <div className="gx-card rounded-2xl border-dashed p-10 text-center">
@@ -954,6 +960,7 @@ export function ParticipantHub({
           registrations={registrations}
           announcements={announcements}
           activeEmail={activeEmail}
+          currentUser={currentUser}
           isFollowingEvent={followedEventIds.includes(selectedEvent.id)}
           isFollowingCategory={followedCategories.includes(
             selectedEvent.category

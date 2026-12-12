@@ -20,7 +20,12 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { Announcement, EventItem, Registration } from "@/types/event";
+import {
+  Announcement,
+  EventItem,
+  Registration,
+  UserAccount,
+} from "@/types/event";
 import {
   COVER_THEMES,
   downloadICS,
@@ -38,6 +43,7 @@ interface EventDetailModalProps {
   registrations: Registration[];
   announcements: Announcement[];
   activeEmail: string;
+  currentUser: UserAccount | null;
   isFollowingEvent: boolean;
   isFollowingCategory: boolean;
   onToggleFollowEvent: () => void;
@@ -52,6 +58,7 @@ export function EventDetailModal({
   registrations,
   announcements,
   activeEmail,
+  currentUser,
   isFollowingEvent,
   isFollowingCategory,
   onToggleFollowEvent,
@@ -60,11 +67,11 @@ export function EventDetailModal({
   onRegister,
   onViewPass,
 }: EventDetailModalProps) {
-  const [name, setName] = useState(
-    activeEmail === "aarav.sharma@campus.edu" ? "Aarav Sharma" : ""
+  const [name, setName] = useState(currentUser?.name ?? "");
+  const [email, setEmail] = useState(currentUser?.email ?? activeEmail ?? "");
+  const [affiliation, setAffiliation] = useState(
+    currentUser?.affiliation ?? "B.Tech CSE"
   );
-  const [email, setEmail] = useState(activeEmail || "");
-  const [affiliation, setAffiliation] = useState("B.Tech CSE");
   const [notes, setNotes] = useState("");
   const [feedback, setFeedback] = useState<{
     ok: boolean;

@@ -4,9 +4,10 @@ import { useEffect, useState } from "react";
 import {
   CalendarCheck2,
   CheckCircle2,
-  Radio,
+  LogIn,
   Settings,
   ShieldCheck,
+  UserCheck,
   Users,
   XCircle,
 } from "lucide-react";
@@ -15,6 +16,7 @@ import { ParticipantHub } from "@/components/ParticipantHub";
 import { OrganiserStudio } from "@/components/OrganiserStudio";
 import { SettingsPanel } from "@/components/SettingsPanel";
 import { NotificationBell } from "@/components/NotificationBell";
+import { AccountModal } from "@/components/AccountModal";
 
 type AppSection = "participant" | "organiser" | "settings";
 
@@ -23,7 +25,9 @@ export default function HomePage() {
     state,
     hydrated,
     setAppearance,
-    setActiveParticipantEmail,
+    signInDemo,
+    signInCustom,
+    signOut,
     toggleFollowEvent,
     toggleFollowCategory,
     markNotificationSeen,
@@ -43,6 +47,7 @@ export default function HomePage() {
 
   const [section, setSection] = useState<AppSection>("participant");
   const [externalEventId, setExternalEventId] = useState<string | null>(null);
+  const [accountOpen, setAccountOpen] = useState(false);
   const [toast, setToast] = useState<{ msg: string; ok: boolean } | null>(null);
 
   // Sync Opera GX theme & mode attributes onto <html>
@@ -250,10 +255,6 @@ export default function HomePage() {
                   >
                     GX
                   </span>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-400">
-                    <Radio className="h-2.5 w-2.5 animate-pulse" />
-                    Live Sync
-                  </span>
                 </div>
                 <p className="text-[11px]" style={{ color: "var(--gx-muted)" }}>
                   Unified Event & Registration Platform
@@ -322,6 +323,58 @@ export default function HomePage() {
               </div>
 
               <button
+                onClick={() => setAccountOpen(true)}
+                title="Account & Demo Login"
+                className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition hover:opacity-90"
+                style={
+                  state.currentUser
+                    ? {
+                        borderColor: "var(--gx-accent)",
+                        backgroundColor: "var(--gx-accent-soft)",
+                        color: "var(--gx-text)",
+                        boxShadow: "0 0 14px -5px var(--gx-accent-glow)",
+                      }
+                    : {
+                        borderColor: "var(--gx-accent)",
+                        backgroundColor: "var(--gx-accent)",
+                        color: "#ffffff",
+                        boxShadow: "0 0 14px -4px var(--gx-accent-glow)",
+                      }
+                }
+              >
+                {state.currentUser ? (
+                  <>
+                    <UserCheck
+                      className="h-3.5 w-3.5"
+                      style={{
+                        color: "var(--gx-accent)",
+                        filter: "drop-shadow(0 0 6px var(--gx-accent-glow))",
+                      }}
+                    />
+                    <span className="hidden max-w-[100px] truncate sm:inline">
+                      {state.currentUser.name.split(" ")[0]}
+                    </span>
+                    {state.currentUser.isDemo && (
+                      <span
+                        className="rounded px-1 py-0.5 text-[9px] font-black uppercase"
+                        style={{
+                          backgroundColor: "var(--gx-accent)",
+                          color: "#ffffff",
+                        }}
+                      >
+                        Demo
+                      </span>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <LogIn className="h-3.5 w-3.5" />
+                    <span>Sign In</span>
+                  </>
+                )}
+              </button>
+
+              <button
                 onClick={() => setSection("settings")}
                 title="Appearance & Settings"
                 className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition"
@@ -366,13 +419,14 @@ export default function HomePage() {
               registrations={state.registrations}
               announcements={state.announcements}
               activeEmail={state.activeParticipantEmail}
+              currentUser={state.currentUser}
               followedEventIds={state.followedEventIds}
               followedCategories={state.followedCategories}
               externalEventId={externalEventId}
               onClearExternalEvent={() => setExternalEventId(null)}
+              onOpenAccount={() => setAccountOpen(true)}
               onToggleFollowEvent={toggleFollowEvent}
               onToggleFollowCategory={toggleFollowCategory}
-              onChangeActiveEmail={setActiveParticipantEmail}
               onRegister={registerForEvent}
               onCancelRegistration={cancelRegistration}
               onToast={showToast}
@@ -414,6 +468,28 @@ export default function HomePage() {
           anytime in Settings
         </footer>
       </div>
+
+      {/* Account Modal */}
+      {accountOpen && (
+        <AccountModal
+          currentUser={state.currentUser}
+          activePassCount={
+            state.registrations.filter(
+              (r) =>
+                r.participantEmail.toLowerCase() ===
+                  state.activeParticipantEmail.toLowerCase() &&
+                r.status !== "cancelled"
+            ).length
+          }
+          watchedCount={state.followedEventIds.length}
+          followedCategoriesCount={state.followedCategories.length}
+          onSignInDemo={signInDemo}
+          onSignInCustom={signInCustom}
+          onSignOut={signOut}
+          onClose={() => setAccountOpen(false)}
+          onToast={showToast}
+        />
+      )}
 
       {/* Global Toast */}
       {toast && (
