@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { DEMO_ACCOUNT, INITIAL_STATE } from "@/data/seed";
+import { INITIAL_STATE } from "@/data/seed";
 import {
   Announcement,
   AnnouncementPriority,
@@ -19,8 +19,8 @@ import {
   getActiveConfirmedCount,
 } from "@/lib/utils";
 
-const STORAGE_KEY = "eventpulse_state_v5";
-const CHANNEL_NAME = "eventpulse_sync_v5";
+const STORAGE_KEY = "eventpulse_state_v6";
+const CHANNEL_NAME = "eventpulse_sync_v6";
 
 export interface RegisterPayload {
   eventId: string;
@@ -28,6 +28,7 @@ export interface RegisterPayload {
   participantEmail: string;
   affiliation: string;
   notes?: string;
+  customResponses?: Record<string, string>;
 }
 
 export interface ActionResult {
@@ -64,6 +65,10 @@ export function useEventStore() {
               parsed.currentUser !== undefined
                 ? parsed.currentUser
                 : INITIAL_STATE.currentUser,
+            accounts:
+              Array.isArray(parsed.accounts) && parsed.accounts.length > 0
+                ? parsed.accounts
+                : INITIAL_STATE.accounts,
           });
         }
       } else {
@@ -145,30 +150,69 @@ export function useEventStore() {
     [commit]
   );
 
-  const signInDemo = useCallback(() => {
-    commit((prev) => ({
-      ...prev,
-      currentUser: DEMO_ACCOUNT,
-      activeParticipantEmail: DEMO_ACCOUNT.email,
-    }));
-  }, [commit]);
+  const loginWithAccount = useCallback(
+    (email: string, password: string): ActionResult => {
+      const cleanEmail = email.trim().toLowerCase();
+      const match = state.accounts.find(
+        (a) => a.email.toLowerCase() === cleanEmail
+      );
+      if (!match) {
+        return {
+          ok: false,
+          message: "No account found with that email. Create a new account instead.",
+        };
+      }
+      if (match.password !== password) {
+        return { ok: false, message: "Incorrect password. Please try again." };
+      }
 
-  const signInCustom = useCallback(
-    (payload: { name: string; email: string; affiliation: string }) => {
-      const cleanEmail = payload.email.trim().toLowerCase();
-      const user: UserAccount = {
-        name: payload.name.trim(),
-        email: cleanEmail,
-        affiliation: payload.affiliation.trim() || "Guest Participant",
-        isDemo: false,
-      };
       commit((prev) => ({
         ...prev,
-        currentUser: user,
+        currentUser: match,
+        activeParticipantEmail: match.email,
+      }));
+      return { ok: true, message: `Welcome back, ${match.name}!` };
+    },
+    [commit, state.accounts]
+  );
+
+  const createAccount = useCallback(
+    (payload: {
+      name: string;
+      email: string;
+      affiliation: string;
+      password: string;
+    }): ActionResult => {
+      const cleanEmail = payload.email.trim().toLowerCase();
+      const exists = state.accounts.some(
+        (a) => a.email.toLowerCase() === cleanEmail
+      );
+      if (exists) {
+        return {
+          ok: false,
+          message: "An account with this email already exists. Please log in.",
+        };
+      }
+
+      const newAcc: UserAccount = {
+        id: generateId("acc"),
+        name: payload.name.trim(),
+        email: cleanEmail,
+        affiliation: payload.affiliation.trim() || "Member",
+        password: payload.password,
+        createdAt: new Date().toISOString(),
+      };
+
+      commit((prev) => ({
+        ...prev,
+        accounts: [newAcc, ...prev.accounts],
+        currentUser: newAcc,
         activeParticipantEmail: cleanEmail,
       }));
+
+      return { ok: true, message: `Account created! Welcome, ${newAcc.name}.` };
     },
-    [commit]
+    [commit, state.accounts]
   );
 
   const signOut = useCallback(() => {
@@ -277,18 +321,13 @@ export function useEventStore() {
         participantEmail: cleanEmail,
         affiliation: payload.affiliation.trim() || "Independent",
         notes: payload.notes?.trim() || undefined,
+        customResponses: payload.customResponses,
         status: isFull ? "waitlisted" : "confirmed",
         registeredAt: new Date().toISOString(),
       };
 
       commit((prev) => ({
         ...prev,
-        currentUser: prev.currentUser ?? {
-          name: newReg.participantName,
-          email: cleanEmail,
-          affiliation: newReg.affiliation,
-          isDemo: false,
-        },
         activeParticipantEmail: cleanEmail,
         registrations: [newReg, ...prev.registrations],
       }));
@@ -680,8 +719,8 @@ export function useEventStore() {
     hydrated,
     setAppearance,
     setActiveParticipantEmail,
-    signInDemo,
-    signInCustom,
+    loginWithAccount,
+    createAccount,
     signOut,
     toggleFollowEvent,
     toggleFollowCategory,

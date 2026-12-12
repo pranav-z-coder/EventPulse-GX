@@ -39,6 +39,17 @@ export interface Speaker {
   role: string;
 }
 
+export type CustomFieldType = "text" | "number" | "url" | "select";
+
+export interface CustomRegistrationField {
+  id: string;
+  label: string;
+  type: CustomFieldType;
+  required: boolean;
+  placeholder?: string;
+  options?: string[];
+}
+
 export interface EventItem {
   id: string;
   title: string;
@@ -60,6 +71,7 @@ export interface EventItem {
   highlights?: string;
   speakers: Speaker[];
   agenda: AgendaItem[];
+  customFields?: CustomRegistrationField[];
   createdAt: string;
 }
 
@@ -71,6 +83,7 @@ export interface Registration {
   participantEmail: string;
   affiliation: string;
   notes?: string;
+  customResponses?: Record<string, string>;
   status: RegistrationStatus;
   registeredAt: string;
   checkedInAt?: string;
@@ -103,10 +116,12 @@ export interface NotificationItem {
 }
 
 export interface UserAccount {
+  id: string;
   name: string;
   email: string;
   affiliation: string;
-  isDemo: boolean;
+  password: string;
+  createdAt: string;
 }
 
 export interface EventPulseState {
@@ -117,6 +132,7 @@ export interface EventPulseState {
   seenNotificationIds: string[];
   followedEventIds: string[];
   followedCategories: EventCategory[];
+  accounts: UserAccount[];
   currentUser: UserAccount | null;
   activeParticipantEmail: string;
   appearance: AppearanceSettings;

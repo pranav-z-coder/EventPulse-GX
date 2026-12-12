@@ -1,15 +1,18 @@
 import { EventPulseState, UserAccount } from "@/types/event";
 
-export const DEMO_ACCOUNT: UserAccount = {
+export const DEFAULT_ACCOUNT: UserAccount = {
+  id: "acc-pranav",
   name: "Pranav Sahu",
   email: "pranav.sahu@campus.edu",
   affiliation: "B.Tech CSE, Year 3",
-  isDemo: true,
+  password: "pranav123",
+  createdAt: "2026-12-01T08:00:00Z",
 };
 
 export const INITIAL_STATE: EventPulseState = {
-  currentUser: DEMO_ACCOUNT,
-  activeParticipantEmail: DEMO_ACCOUNT.email,
+  accounts: [DEFAULT_ACCOUNT],
+  currentUser: DEFAULT_ACCOUNT,
+  activeParticipantEmail: DEFAULT_ACCOUNT.email,
   appearance: {
     theme: "gx-classic",
     mode: "dark",
@@ -87,6 +90,22 @@ export const INITIAL_STATE: EventPulseState = {
           time: "15:30 – 16:00",
           title: "Awards & Closing Remarks",
           speaker: "Ananya Iyer",
+        },
+      ],
+      customFields: [
+        {
+          id: "cf-1",
+          label: "GitHub Profile / Repo URL",
+          type: "url",
+          required: true,
+          placeholder: "https://github.com/username",
+        },
+        {
+          id: "cf-2",
+          label: "Participation Format",
+          type: "select",
+          required: true,
+          options: ["Solo Builder", "Team (2-4 members)"],
         },
       ],
       createdAt: "2026-12-01T09:00:00Z",

@@ -341,6 +341,28 @@ export function OrganiserStudio({
                         >
                           {reg.participantEmail} · {reg.affiliation}
                         </div>
+                        {reg.customResponses &&
+                          Object.keys(reg.customResponses).length > 0 && (
+                            <div
+                              className="mt-1 flex flex-wrap gap-1.5 text-[11px]"
+                              style={{ color: "var(--gx-muted)" }}
+                            >
+                              {Object.entries(reg.customResponses)
+                                .filter(([, val]) => val)
+                                .map(([key, val]) => (
+                                  <span
+                                    key={key}
+                                    className="rounded border px-1.5 py-0.5"
+                                    style={{
+                                      borderColor: "var(--gx-border)",
+                                      backgroundColor: "var(--gx-bg-elevated)",
+                                    }}
+                                  >
+                                    <strong>{key}:</strong> {val}
+                                  </span>
+                                ))}
+                            </div>
+                          )}
                       </td>
                       {showEventColumn && (
                         <td

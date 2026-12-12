@@ -25,8 +25,8 @@ export default function HomePage() {
     state,
     hydrated,
     setAppearance,
-    signInDemo,
-    signInCustom,
+    loginWithAccount,
+    createAccount,
     signOut,
     toggleFollowEvent,
     toggleFollowCategory,
@@ -324,7 +324,7 @@ export default function HomePage() {
 
               <button
                 onClick={() => setAccountOpen(true)}
-                title="Account & Demo Login"
+                title="Account"
                 className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition hover:opacity-90"
                 style={
                   state.currentUser
@@ -351,20 +351,9 @@ export default function HomePage() {
                         filter: "drop-shadow(0 0 6px var(--gx-accent-glow))",
                       }}
                     />
-                    <span className="hidden max-w-[100px] truncate sm:inline">
-                      {state.currentUser.name.split(" ")[0]}
+                    <span className="hidden max-w-[110px] truncate sm:inline">
+                      {state.currentUser.name}
                     </span>
-                    {state.currentUser.isDemo && (
-                      <span
-                        className="rounded px-1 py-0.5 text-[9px] font-black uppercase"
-                        style={{
-                          backgroundColor: "var(--gx-accent)",
-                          color: "#ffffff",
-                        }}
-                      >
-                        Demo
-                      </span>
-                    )}
                   </>
                 ) : (
                   <>
@@ -483,8 +472,8 @@ export default function HomePage() {
           }
           watchedCount={state.followedEventIds.length}
           followedCategoriesCount={state.followedCategories.length}
-          onSignInDemo={signInDemo}
-          onSignInCustom={signInCustom}
+          onLogin={loginWithAccount}
+          onCreateAccount={createAccount}
           onSignOut={signOut}
           onClose={() => setAccountOpen(false)}
           onToast={showToast}

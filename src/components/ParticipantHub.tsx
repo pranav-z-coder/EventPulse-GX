@@ -724,21 +724,8 @@ export function ParticipantHub({
             <div className="gx-card flex flex-col gap-3 rounded-2xl p-4 sm:flex-row sm:items-center sm:justify-between">
               {currentUser ? (
                 <div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-extrabold">
-                      Welcome, {currentUser.name}
-                    </span>
-                    {currentUser.isDemo && (
-                      <span
-                        className="rounded px-1.5 py-0.5 text-[10px] font-black uppercase tracking-wider"
-                        style={{
-                          backgroundColor: "var(--gx-accent-soft)",
-                          color: "var(--gx-accent)",
-                        }}
-                      >
-                        Demo Account
-                      </span>
-                    )}
+                  <div className="text-sm font-extrabold">
+                    Welcome, {currentUser.name}
                   </div>
                   <div className="text-xs" style={{ color: "var(--gx-muted)" }}>
                     {currentUser.email} · {currentUser.affiliation}
@@ -748,7 +735,7 @@ export function ParticipantHub({
                 <div>
                   <div className="text-sm font-bold">Not Signed In</div>
                   <div className="text-xs" style={{ color: "var(--gx-muted)" }}>
-                    Sign in with the Demo Account or your own email to view your passes.
+                    Log in or create an account to view your passes and updates.
                   </div>
                 </div>
               )}
@@ -761,7 +748,7 @@ export function ParticipantHub({
                   boxShadow: "0 0 14px -4px var(--gx-accent-glow)",
                 }}
               >
-                {currentUser ? "Switch / Account" : "Sign In"}
+                {currentUser ? "Account" : "Log In / Sign Up"}
               </button>
             </div>
 

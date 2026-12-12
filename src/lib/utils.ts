@@ -128,13 +128,20 @@ export function downloadCSV(
     "Registered At",
     "Checked In At",
     "Notes",
+    "Custom Details",
   ];
   const escape = (val: string | undefined) => {
     const str = (val ?? "").replace(/"/g, '""');
     return `"${str}"`;
   };
-  const rows = registrations.map((r) =>
-    [
+  const rows = registrations.map((r) => {
+    const customSummary = r.customResponses
+      ? Object.entries(r.customResponses)
+          .filter(([, v]) => v)
+          .map(([k, v]) => `${k}: ${v}`)
+          .join(" | ")
+      : "";
+    return [
       escape(r.ticketCode),
       escape(r.participantName),
       escape(r.participantEmail),
@@ -143,8 +150,9 @@ export function downloadCSV(
       escape(r.registeredAt),
       escape(r.checkedInAt ?? ""),
       escape(r.notes ?? ""),
-    ].join(",")
-  );
+      escape(customSummary),
+    ].join(",");
+  });
   const csv = [headers.join(","), ...rows].join("\n");
   const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
   const url = URL.createObjectURL(blob);

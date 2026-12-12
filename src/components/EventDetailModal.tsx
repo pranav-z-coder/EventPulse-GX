@@ -73,6 +73,9 @@ export function EventDetailModal({
     currentUser?.affiliation ?? "B.Tech CSE"
   );
   const [notes, setNotes] = useState("");
+  const [customResponses, setCustomResponses] = useState<
+    Record<string, string>
+  >({});
   const [feedback, setFeedback] = useState<{
     ok: boolean;
     message: string;
@@ -105,12 +108,26 @@ export function EventDetailModal({
       setFeedback({ ok: false, message: "Please enter your name and email." });
       return;
     }
+
+    const missingRequired = (event.customFields ?? []).find(
+      (cf) => cf.required && !(customResponses[cf.label] ?? "").trim()
+    );
+    if (missingRequired) {
+      setFeedback({
+        ok: false,
+        message: `Please fill in "${missingRequired.label}".`,
+      });
+      return;
+    }
+
     const result = onRegister({
       eventId: event.id,
       participantName: name,
       participantEmail: email,
       affiliation,
       notes,
+      customResponses:
+        Object.keys(customResponses).length > 0 ? customResponses : undefined,
     });
     setFeedback({ ok: result.ok, message: result.message });
   };
@@ -682,6 +699,67 @@ export function EventDetailModal({
                           }}
                         />
                       </div>
+
+                      {(event.customFields ?? []).map((cf) => (
+                        <div key={cf.id}>
+                          <label
+                            className="mb-1 block text-xs font-semibold"
+                            style={{ color: "var(--gx-muted)" }}
+                          >
+                            {cf.label} {cf.required ? "*" : "(Optional)"}
+                          </label>
+                          {cf.type === "select" ? (
+                            <select
+                              required={cf.required}
+                              value={customResponses[cf.label] ?? ""}
+                              onChange={(e) =>
+                                setCustomResponses((prev) => ({
+                                  ...prev,
+                                  [cf.label]: e.target.value,
+                                }))
+                              }
+                              className="w-full rounded-xl border px-3.5 py-2 text-sm outline-none"
+                              style={{
+                                borderColor: "var(--gx-border)",
+                                backgroundColor: "var(--gx-input-bg)",
+                                color: "var(--gx-text)",
+                              }}
+                            >
+                              <option value="" className="bg-slate-900 text-white">
+                                Select an option...
+                              </option>
+                              {(cf.options ?? []).map((opt) => (
+                                <option
+                                  key={opt}
+                                  value={opt}
+                                  className="bg-slate-900 text-white"
+                                >
+                                  {opt}
+                                </option>
+                              ))}
+                            </select>
+                          ) : (
+                            <input
+                              type={cf.type}
+                              required={cf.required}
+                              value={customResponses[cf.label] ?? ""}
+                              onChange={(e) =>
+                                setCustomResponses((prev) => ({
+                                  ...prev,
+                                  [cf.label]: e.target.value,
+                                }))
+                              }
+                              placeholder={cf.placeholder || `Enter ${cf.label}`}
+                              className="w-full rounded-xl border px-3.5 py-2 text-sm outline-none"
+                              style={{
+                                borderColor: "var(--gx-border)",
+                                backgroundColor: "var(--gx-input-bg)",
+                                color: "var(--gx-text)",
+                              }}
+                            />
+                          )}
+                        </div>
+                      ))}
 
                       {feedback && (
                         <div

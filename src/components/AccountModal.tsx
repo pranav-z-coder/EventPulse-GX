@@ -2,27 +2,28 @@
 
 import { useState } from "react";
 import {
+  AlertCircle,
   LogIn,
   LogOut,
-  Sparkles,
-  Ticket,
   UserCheck,
+  UserPlus,
   X,
 } from "lucide-react";
-import { DEMO_ACCOUNT } from "@/data/seed";
 import { UserAccount } from "@/types/event";
+import { ActionResult } from "@/lib/useEventStore";
 
 interface AccountModalProps {
   currentUser: UserAccount | null;
   activePassCount: number;
   watchedCount: number;
   followedCategoriesCount: number;
-  onSignInDemo: () => void;
-  onSignInCustom: (payload: {
+  onLogin: (email: string, password: string) => ActionResult;
+  onCreateAccount: (payload: {
     name: string;
     email: string;
     affiliation: string;
-  }) => void;
+    password: string;
+  }) => ActionResult;
   onSignOut: () => void;
   onClose: () => void;
   onToast: (msg: string, ok?: boolean) => void;
@@ -33,22 +34,63 @@ export function AccountModal({
   activePassCount,
   watchedCount,
   followedCategoriesCount,
-  onSignInDemo,
-  onSignInCustom,
+  onLogin,
+  onCreateAccount,
   onSignOut,
   onClose,
   onToast,
 }: AccountModalProps) {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [affiliation, setAffiliation] = useState("");
+  const [authTab, setAuthTab] = useState<"login" | "signup">("login");
 
-  const handleCustomSubmit = (e: React.FormEvent) => {
+  // Login form
+  const [loginEmail, setLoginEmail] = useState("");
+  const [loginPassword, setLoginPassword] = useState("");
+
+  // Create account form
+  const [signupName, setSignupName] = useState("");
+  const [signupEmail, setSignupEmail] = useState("");
+  const [signupAffiliation, setSignupAffiliation] = useState("");
+  const [signupPassword, setSignupPassword] = useState("");
+
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const handleLoginSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !email.trim()) return;
-    onSignInCustom({ name, email, affiliation });
-    onToast(`Signed in as ${name.trim()}!`);
+    setErrorMsg(null);
+    const res = onLogin(loginEmail, loginPassword);
+    if (!res.ok) {
+      setErrorMsg(res.message);
+      return;
+    }
+    onToast(res.message, true);
     onClose();
+  };
+
+  const handleSignupSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg(null);
+    if (signupPassword.length < 4) {
+      setErrorMsg("Password must be at least 4 characters.");
+      return;
+    }
+    const res = onCreateAccount({
+      name: signupName,
+      email: signupEmail,
+      affiliation: signupAffiliation,
+      password: signupPassword,
+    });
+    if (!res.ok) {
+      setErrorMsg(res.message);
+      return;
+    }
+    onToast(res.message, true);
+    onClose();
+  };
+
+  const inputStyle = {
+    borderColor: "var(--gx-border)",
+    backgroundColor: "var(--gx-input-bg)",
+    color: "var(--gx-text)",
   };
 
   return (
@@ -77,8 +119,10 @@ export function AccountModal({
             />
             <h2 className="text-base font-extrabold">
               {currentUser
-                ? "Account & Personalization"
-                : "Sign In to EventPulse GX"}
+                ? "My Account"
+                : authTab === "login"
+                ? "Log In to EventPulse GX"
+                : "Create EventPulse GX Account"}
             </h2>
           </div>
           <button
@@ -92,8 +136,8 @@ export function AccountModal({
         </div>
 
         {/* Scrollable Body */}
-        <div className="flex-1 space-y-5 overflow-y-auto p-5">
-          {currentUser && (
+        <div className="flex-1 space-y-4 overflow-y-auto p-5">
+          {currentUser ? (
             <div
               className="rounded-xl border p-4"
               style={{
@@ -101,51 +145,36 @@ export function AccountModal({
                 backgroundColor: "var(--gx-bg-elevated)",
               }}
             >
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <div
-                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-sm font-black text-white"
-                    style={{
-                      backgroundColor: "var(--gx-accent)",
-                      boxShadow: "0 0 16px -3px var(--gx-accent-glow)",
-                    }}
-                  >
-                    {currentUser.name
-                      .split(" ")
-                      .map((n) => n[0])
-                      .join("")
-                      .slice(0, 2)
-                      .toUpperCase()}
+              <div className="flex items-center gap-3">
+                <div
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-sm font-black text-white"
+                  style={{
+                    backgroundColor: "var(--gx-accent)",
+                    boxShadow: "0 0 16px -3px var(--gx-accent-glow)",
+                  }}
+                >
+                  {currentUser.name
+                    .split(" ")
+                    .map((n) => n[0])
+                    .join("")
+                    .slice(0, 2)
+                    .toUpperCase()}
+                </div>
+                <div className="min-w-0">
+                  <div className="truncate text-sm font-extrabold">
+                    {currentUser.name}
                   </div>
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="truncate text-sm font-extrabold">
-                        {currentUser.name}
-                      </span>
-                      {currentUser.isDemo && (
-                        <span
-                          className="rounded px-1.5 py-0.5 text-[10px] font-black uppercase tracking-wider"
-                          style={{
-                            backgroundColor: "var(--gx-accent-soft)",
-                            color: "var(--gx-accent)",
-                          }}
-                        >
-                          Demo Account
-                        </span>
-                      )}
-                    </div>
-                    <div
-                      className="truncate text-xs"
-                      style={{ color: "var(--gx-muted)" }}
-                    >
-                      {currentUser.email}
-                    </div>
-                    <div
-                      className="truncate text-[11px]"
-                      style={{ color: "var(--gx-muted)" }}
-                    >
-                      {currentUser.affiliation}
-                    </div>
+                  <div
+                    className="truncate text-xs"
+                    style={{ color: "var(--gx-muted)" }}
+                  >
+                    {currentUser.email}
+                  </div>
+                  <div
+                    className="truncate text-[11px]"
+                    style={{ color: "var(--gx-muted)" }}
+                  >
+                    {currentUser.affiliation}
                   </div>
                 </div>
               </div>
@@ -155,8 +184,13 @@ export function AccountModal({
                   className="rounded-lg border p-2"
                   style={{ borderColor: "var(--gx-border)" }}
                 >
-                  <div className="text-base font-extrabold">{activePassCount}</div>
-                  <div className="text-[10px]" style={{ color: "var(--gx-muted)" }}>
+                  <div className="text-base font-extrabold">
+                    {activePassCount}
+                  </div>
+                  <div
+                    className="text-[10px]"
+                    style={{ color: "var(--gx-muted)" }}
+                  >
                     My Passes
                   </div>
                 </div>
@@ -165,7 +199,10 @@ export function AccountModal({
                   style={{ borderColor: "var(--gx-border)" }}
                 >
                   <div className="text-base font-extrabold">{watchedCount}</div>
-                  <div className="text-[10px]" style={{ color: "var(--gx-muted)" }}>
+                  <div
+                    className="text-[10px]"
+                    style={{ color: "var(--gx-muted)" }}
+                  >
                     Watched
                   </div>
                 </div>
@@ -176,7 +213,10 @@ export function AccountModal({
                   <div className="text-base font-extrabold">
                     {followedCategoriesCount}
                   </div>
-                  <div className="text-[10px]" style={{ color: "var(--gx-muted)" }}>
+                  <div
+                    className="text-[10px]"
+                    style={{ color: "var(--gx-muted)" }}
+                  >
                     Alert Types
                   </div>
                 </div>
@@ -186,144 +226,225 @@ export function AccountModal({
                 type="button"
                 onClick={() => {
                   onSignOut();
-                  onToast("Signed out.");
+                  setErrorMsg(null);
+                  setAuthTab("login");
+                  onToast("Signed out. Log in or create a new account.");
                 }}
-                className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-xl border border-rose-500/40 py-2 text-xs font-bold text-rose-400 transition hover:bg-rose-500/10"
+                className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-xl border border-rose-500/40 py-2.5 text-xs font-bold text-rose-400 transition hover:bg-rose-500/10"
               >
                 <LogOut className="h-3.5 w-3.5" />
                 Sign Out
               </button>
             </div>
-          )}
-
-          {/* Single Presentation Demo Account */}
-          {!currentUser?.isDemo && (
-            <div
-              className="rounded-xl border p-4"
-              style={{
-                borderColor: "var(--gx-border)",
-                backgroundColor: "var(--gx-bg-elevated)",
-              }}
-            >
-              <div className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider">
-                <Sparkles
-                  className="h-3.5 w-3.5"
-                  style={{ color: "var(--gx-accent)" }}
-                />
-                Presentation Demo Account
+          ) : (
+            <>
+              {/* Auth Switcher Tabs: Log In | Create Account */}
+              <div
+                className="grid grid-cols-2 rounded-xl border p-1"
+                style={{
+                  borderColor: "var(--gx-border)",
+                  backgroundColor: "var(--gx-bg)",
+                }}
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAuthTab("login");
+                    setErrorMsg(null);
+                  }}
+                  className="flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition"
+                  style={
+                    authTab === "login"
+                      ? {
+                          backgroundColor: "var(--gx-accent)",
+                          color: "#ffffff",
+                          boxShadow: "0 0 14px -4px var(--gx-accent-glow)",
+                        }
+                      : { color: "var(--gx-muted)" }
+                  }
+                >
+                  <LogIn className="h-3.5 w-3.5" />
+                  Log In
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAuthTab("signup");
+                    setErrorMsg(null);
+                  }}
+                  className="flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition"
+                  style={
+                    authTab === "signup"
+                      ? {
+                          backgroundColor: "var(--gx-accent)",
+                          color: "#ffffff",
+                          boxShadow: "0 0 14px -4px var(--gx-accent-glow)",
+                        }
+                      : { color: "var(--gx-muted)" }
+                  }
+                >
+                  <UserPlus className="h-3.5 w-3.5" />
+                  Create Account
+                </button>
               </div>
-              <p
-                className="mt-1 text-xs leading-relaxed"
-                style={{ color: "var(--gx-muted)" }}
-              >
-                Instant access as <strong>{DEMO_ACCOUNT.name}</strong> (
-                {DEMO_ACCOUNT.email}) with pre-loaded QR passes & live updates.
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  onSignInDemo();
-                  onToast(`Signed in to Demo Account (${DEMO_ACCOUNT.name})`);
-                  onClose();
-                }}
-                className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold text-white transition hover:opacity-90"
-                style={{
-                  backgroundColor: "var(--gx-accent)",
-                  boxShadow: "0 0 16px -4px var(--gx-accent-glow)",
-                }}
-              >
-                <Ticket className="h-4 w-4" />
-                Continue with Demo Account
-              </button>
-            </div>
-          )}
 
-          {/* Personalize with Own Name / Email */}
-          <form
-            onSubmit={handleCustomSubmit}
-            className="space-y-3 rounded-xl border p-4"
-            style={{
-              borderColor: "var(--gx-border)",
-              backgroundColor: "var(--gx-bg-elevated)",
-            }}
-          >
-            <div className="text-xs font-extrabold uppercase tracking-wider">
-              {currentUser
-                ? "Switch to Your Own Profile"
-                : "Sign In with Your Details"}
-            </div>
-            <div>
-              <label
-                className="mb-1 block text-[11px] font-bold"
-                style={{ color: "var(--gx-muted)" }}
-              >
-                Full Name *
-              </label>
-              <input
-                required
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="e.g. Riya Nair"
-                className="w-full rounded-xl border px-3 py-2 text-xs outline-none"
-                style={{
-                  borderColor: "var(--gx-border)",
-                  backgroundColor: "var(--gx-input-bg)",
-                  color: "var(--gx-text)",
-                }}
-              />
-            </div>
-            <div>
-              <label
-                className="mb-1 block text-[11px] font-bold"
-                style={{ color: "var(--gx-muted)" }}
-              >
-                Email Address *
-              </label>
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@campus.edu"
-                className="w-full rounded-xl border px-3 py-2 text-xs outline-none"
-                style={{
-                  borderColor: "var(--gx-border)",
-                  backgroundColor: "var(--gx-input-bg)",
-                  color: "var(--gx-text)",
-                }}
-              />
-            </div>
-            <div>
-              <label
-                className="mb-1 block text-[11px] font-bold"
-                style={{ color: "var(--gx-muted)" }}
-              >
-                Role / Department
-              </label>
-              <input
-                value={affiliation}
-                onChange={(e) => setAffiliation(e.target.value)}
-                placeholder="e.g. B.Tech CSE, Year 2"
-                className="w-full rounded-xl border px-3 py-2 text-xs outline-none"
-                style={{
-                  borderColor: "var(--gx-border)",
-                  backgroundColor: "var(--gx-input-bg)",
-                  color: "var(--gx-text)",
-                }}
-              />
-            </div>
-            <button
-              type="submit"
-              className="flex w-full items-center justify-center gap-2 rounded-xl border px-4 py-2 text-xs font-bold transition hover:opacity-90"
-              style={{
-                borderColor: "var(--gx-border)",
-                backgroundColor: "var(--gx-surface-2)",
-              }}
-            >
-              <LogIn className="h-3.5 w-3.5" />
-              Save & Personalize Session
-            </button>
-          </form>
+              {errorMsg && (
+                <div className="flex items-start gap-2 rounded-xl bg-rose-500/15 p-3 text-xs font-semibold text-rose-400">
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                  <span>{errorMsg}</span>
+                </div>
+              )}
+
+              {authTab === "login" ? (
+                <form onSubmit={handleLoginSubmit} className="space-y-3">
+                  <div>
+                    <label
+                      className="mb-1 block text-[11px] font-bold"
+                      style={{ color: "var(--gx-muted)" }}
+                    >
+                      Email Address *
+                    </label>
+                    <input
+                      type="email"
+                      required
+                      value={loginEmail}
+                      onChange={(e) => setLoginEmail(e.target.value)}
+                      placeholder="pranav.sahu@campus.edu"
+                      className="w-full rounded-xl border px-3.5 py-2 text-xs outline-none"
+                      style={inputStyle}
+                    />
+                  </div>
+                  <div>
+                    <label
+                      className="mb-1 block text-[11px] font-bold"
+                      style={{ color: "var(--gx-muted)" }}
+                    >
+                      Password *
+                    </label>
+                    <input
+                      type="password"
+                      required
+                      value={loginPassword}
+                      onChange={(e) => setLoginPassword(e.target.value)}
+                      placeholder="Enter your password"
+                      className="w-full rounded-xl border px-3.5 py-2 text-xs outline-none"
+                      style={inputStyle}
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    className="flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold text-white transition hover:opacity-90"
+                    style={{
+                      backgroundColor: "var(--gx-accent)",
+                      boxShadow: "0 0 16px -4px var(--gx-accent-glow)",
+                    }}
+                  >
+                    <LogIn className="h-4 w-4" />
+                    Log In
+                  </button>
+
+                  <p
+                    className="text-center text-[11px]"
+                    style={{ color: "var(--gx-muted)" }}
+                  >
+                    New here?{" "}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAuthTab("signup");
+                        setErrorMsg(null);
+                      }}
+                      className="font-bold underline"
+                      style={{ color: "var(--gx-accent)" }}
+                    >
+                      Create a new account
+                    </button>
+                  </p>
+                </form>
+              ) : (
+                <form onSubmit={handleSignupSubmit} className="space-y-3">
+                  <div>
+                    <label
+                      className="mb-1 block text-[11px] font-bold"
+                      style={{ color: "var(--gx-muted)" }}
+                    >
+                      Full Name *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={signupName}
+                      onChange={(e) => setSignupName(e.target.value)}
+                      placeholder="e.g. Ananya Verma"
+                      className="w-full rounded-xl border px-3.5 py-2 text-xs outline-none"
+                      style={inputStyle}
+                    />
+                  </div>
+                  <div>
+                    <label
+                      className="mb-1 block text-[11px] font-bold"
+                      style={{ color: "var(--gx-muted)" }}
+                    >
+                      Email Address *
+                    </label>
+                    <input
+                      type="email"
+                      required
+                      value={signupEmail}
+                      onChange={(e) => setSignupEmail(e.target.value)}
+                      placeholder="you@campus.edu"
+                      className="w-full rounded-xl border px-3.5 py-2 text-xs outline-none"
+                      style={inputStyle}
+                    />
+                  </div>
+                  <div>
+                    <label
+                      className="mb-1 block text-[11px] font-bold"
+                      style={{ color: "var(--gx-muted)" }}
+                    >
+                      Role / Department
+                    </label>
+                    <input
+                      type="text"
+                      value={signupAffiliation}
+                      onChange={(e) => setSignupAffiliation(e.target.value)}
+                      placeholder="e.g. B.Tech CSE, Year 2"
+                      className="w-full rounded-xl border px-3.5 py-2 text-xs outline-none"
+                      style={inputStyle}
+                    />
+                  </div>
+                  <div>
+                    <label
+                      className="mb-1 block text-[11px] font-bold"
+                      style={{ color: "var(--gx-muted)" }}
+                    >
+                      Password * (min 4 chars)
+                    </label>
+                    <input
+                      type="password"
+                      required
+                      value={signupPassword}
+                      onChange={(e) => setSignupPassword(e.target.value)}
+                      placeholder="Create a password"
+                      className="w-full rounded-xl border px-3.5 py-2 text-xs outline-none"
+                      style={inputStyle}
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    className="flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold text-white transition hover:opacity-90"
+                    style={{
+                      backgroundColor: "var(--gx-accent)",
+                      boxShadow: "0 0 16px -4px var(--gx-accent-glow)",
+                    }}
+                  >
+                    <UserPlus className="h-4 w-4" />
+                    Create Account & Sign In
+                  </button>
+                </form>
+              )}
+            </>
+          )}
         </div>
       </div>
     </div>

@@ -4,6 +4,8 @@ import { useState } from "react";
 import { Plus, Trash2, X } from "lucide-react";
 import {
   AgendaItem,
+  CustomFieldType,
+  CustomRegistrationField,
   EventCategory,
   EventItem,
   EventMode,
@@ -89,6 +91,16 @@ export function EventFormModal({
       { id: generateId("ag"), time: "10:00 – 10:30", title: "Welcome & Check-In" },
     ]
   );
+  const [customFields, setCustomFields] = useState<
+    Array<
+      Omit<CustomRegistrationField, "options"> & { optionsRaw: string }
+    >
+  >(
+    initialEvent?.customFields?.map((cf) => ({
+      ...cf,
+      optionsRaw: cf.options?.join(", ") ?? "",
+    })) ?? []
+  );
 
   const inputStyle = {
     borderColor: "var(--gx-border)",
@@ -125,6 +137,22 @@ export function EventFormModal({
       highlights: highlights.trim() || undefined,
       speakers: speakers.filter((s) => s.name.trim()),
       agenda: agenda.filter((a) => a.title.trim()),
+      customFields: customFields
+        .filter((cf) => cf.label.trim())
+        .map((cf) => ({
+          id: cf.id,
+          label: cf.label.trim(),
+          type: cf.type,
+          required: cf.required,
+          placeholder: cf.placeholder?.trim() || undefined,
+          options:
+            cf.type === "select"
+              ? cf.optionsRaw
+                  .split(",")
+                  .map((o) => o.trim())
+                  .filter(Boolean)
+              : undefined,
+        })),
     });
   };
 
@@ -565,6 +593,179 @@ export function EventFormModal({
                 </div>
               ))}
             </div>
+          </div>
+
+          {/* Custom Registration Fields Builder */}
+          <div
+            className="rounded-xl border p-4"
+            style={{
+              borderColor: "var(--gx-border)",
+              backgroundColor: "var(--gx-bg-elevated)",
+            }}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <span
+                  className="text-xs font-bold uppercase tracking-wider"
+                  style={{ color: "var(--gx-muted)" }}
+                >
+                  Custom Registration Fields
+                </span>
+                <p
+                  className="text-[11px]"
+                  style={{ color: "var(--gx-muted)" }}
+                >
+                  Add extra required or optional details participants must enter
+                  for this event (e.g. GitHub URL, T-Shirt Size, Team Name).
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  setCustomFields((prev) => [
+                    ...prev,
+                    {
+                      id: generateId("cf"),
+                      label: "",
+                      type: "text",
+                      required: true,
+                      placeholder: "",
+                      optionsRaw: "",
+                    },
+                  ])
+                }
+                className="inline-flex shrink-0 items-center gap-1 text-xs font-bold"
+                style={{ color: "var(--gx-accent)" }}
+              >
+                <Plus className="h-3.5 w-3.5" /> Add Field
+              </button>
+            </div>
+
+            {customFields.length > 0 && (
+              <div className="mt-3 space-y-2.5">
+                {customFields.map((cf, idx) => (
+                  <div
+                    key={cf.id}
+                    className="space-y-2 rounded-xl border p-3"
+                    style={{
+                      borderColor: "var(--gx-border)",
+                      backgroundColor: "var(--gx-surface)",
+                    }}
+                  >
+                    <div className="flex flex-wrap items-center gap-2">
+                      <input
+                        value={cf.label}
+                        onChange={(e) =>
+                          setCustomFields((prev) =>
+                            prev.map((item, i) =>
+                              i === idx
+                                ? { ...item, label: e.target.value }
+                                : item
+                            )
+                          )
+                        }
+                        placeholder="Field label (e.g. GitHub URL, T-Shirt Size)"
+                        className="min-w-[180px] flex-1 rounded-xl border px-3 py-1.5 text-xs outline-none"
+                        style={inputStyle}
+                      />
+                      <select
+                        value={cf.type}
+                        onChange={(e) =>
+                          setCustomFields((prev) =>
+                            prev.map((item, i) =>
+                              i === idx
+                                ? {
+                                    ...item,
+                                    type: e.target.value as CustomFieldType,
+                                  }
+                                : item
+                            )
+                          )
+                        }
+                        className="rounded-xl border px-2.5 py-1.5 text-xs outline-none"
+                        style={inputStyle}
+                      >
+                        <option value="text" className="bg-slate-900 text-white">
+                          Text
+                        </option>
+                        <option value="url" className="bg-slate-900 text-white">
+                          URL / Link
+                        </option>
+                        <option value="number" className="bg-slate-900 text-white">
+                          Number
+                        </option>
+                        <option value="select" className="bg-slate-900 text-white">
+                          Dropdown
+                        </option>
+                      </select>
+
+                      <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-bold" style={{ borderColor: "var(--gx-border)" }}>
+                        <input
+                          type="checkbox"
+                          checked={cf.required}
+                          onChange={(e) =>
+                            setCustomFields((prev) =>
+                              prev.map((item, i) =>
+                                i === idx
+                                  ? { ...item, required: e.target.checked }
+                                  : item
+                              )
+                            )
+                          }
+                        />
+                        Required
+                      </label>
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setCustomFields((prev) =>
+                            prev.filter((_, i) => i !== idx)
+                          )
+                        }
+                        className="rounded-lg p-1.5 text-rose-400 hover:bg-rose-500/10"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+
+                    {cf.type === "select" ? (
+                      <input
+                        value={cf.optionsRaw}
+                        onChange={(e) =>
+                          setCustomFields((prev) =>
+                            prev.map((item, i) =>
+                              i === idx
+                                ? { ...item, optionsRaw: e.target.value }
+                                : item
+                            )
+                          )
+                        }
+                        placeholder="Dropdown options (comma-separated, e.g. S, M, L, XL)"
+                        className="w-full rounded-xl border px-3 py-1.5 text-xs outline-none"
+                        style={inputStyle}
+                      />
+                    ) : (
+                      <input
+                        value={cf.placeholder ?? ""}
+                        onChange={(e) =>
+                          setCustomFields((prev) =>
+                            prev.map((item, i) =>
+                              i === idx
+                                ? { ...item, placeholder: e.target.value }
+                                : item
+                            )
+                          )
+                        }
+                        placeholder="Optional placeholder hint for participants..."
+                        className="w-full rounded-xl border px-3 py-1.5 text-xs outline-none"
+                        style={inputStyle}
+                      />
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           <div

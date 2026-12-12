@@ -292,21 +292,21 @@ export function SettingsPanel({
         </div>
       </section>
 
-      {/* DATA & DEMO CONTROLS */}
+      {/* WORKSPACE DATA CONTROLS */}
       <section className="gx-card rounded-2xl p-6">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
-            <h2 className="text-sm font-bold">Demo Workspace Reset</h2>
+            <h2 className="text-sm font-bold">Workspace Data Reset</h2>
             <p className="mt-0.5 text-xs" style={{ color: "var(--gx-muted)" }}>
-              Restore initial upcoming & past events, sample registrations, and
-              announcements (keeps your selected GX theme).
+              Restore default events, registrations, and announcements (keeps
+              your selected GX theme).
             </p>
           </div>
           <button
             type="button"
             onClick={() => {
               onResetDemo();
-              onToast("Demo events & registrations restored.");
+              onToast("Default events & registrations restored.");
             }}
             className="inline-flex shrink-0 items-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-bold transition hover:opacity-90"
             style={{
@@ -316,7 +316,7 @@ export function SettingsPanel({
             }}
           >
             <RotateCcw className="h-4 w-4" />
-            Reset Demo Data
+            Restore Default Data
           </button>
         </div>
       </section>
