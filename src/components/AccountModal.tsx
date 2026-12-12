@@ -76,7 +76,9 @@ export function AccountModal({
               }}
             />
             <h2 className="text-base font-extrabold">
-              {currentUser ? "Account & Personalization" : "Sign In to EventPulse"}
+              {currentUser
+                ? "Account & Personalization"
+                : "Sign In to EventPulse GX"}
             </h2>
           </div>
           <button

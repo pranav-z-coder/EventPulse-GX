@@ -77,7 +77,7 @@ export function TicketPassModal({
           </button>
           <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-white/85">
             <Ticket className="h-3 w-3" style={{ color: "var(--gx-accent)" }} />
-            EventPulse Digital Pass
+            EventPulse GX Digital Pass
           </div>
           <h3 className="mt-1 pr-7 text-base font-extrabold leading-snug line-clamp-2">
             {event.title}

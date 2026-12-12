@@ -19,8 +19,8 @@ import {
   getActiveConfirmedCount,
 } from "@/lib/utils";
 
-const STORAGE_KEY = "eventpulse_state_v4";
-const CHANNEL_NAME = "eventpulse_sync_v4";
+const STORAGE_KEY = "eventpulse_state_v5";
+const CHANNEL_NAME = "eventpulse_sync_v5";
 
 export interface RegisterPayload {
   eventId: string;

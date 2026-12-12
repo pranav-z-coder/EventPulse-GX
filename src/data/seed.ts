@@ -1,8 +1,8 @@
 import { EventPulseState, UserAccount } from "@/types/event";
 
 export const DEMO_ACCOUNT: UserAccount = {
-  name: "Aarav Sharma",
-  email: "aarav.sharma@campus.edu",
+  name: "Pranav Sahu",
+  email: "pranav.sahu@campus.edu",
   affiliation: "B.Tech CSE, Year 3",
   isDemo: true,
 };
@@ -320,8 +320,8 @@ export const INITIAL_STATE: EventPulseState = {
       id: "reg-1",
       ticketCode: "EP-2612-AWS1",
       eventId: "evt-aws-sprint",
-      participantName: "Aarav Sharma",
-      participantEmail: "aarav.sharma@campus.edu",
+      participantName: "Pranav Sahu",
+      participantEmail: "pranav.sahu@campus.edu",
       affiliation: "B.Tech CSE, Year 3",
       notes: "Bringing team of 2",
       status: "confirmed",
@@ -392,8 +392,8 @@ export const INITIAL_STATE: EventPulseState = {
       id: "reg-8",
       ticketCode: "EP-2612-AI01",
       eventId: "evt-genai-workshop",
-      participantName: "Aarav Sharma",
-      participantEmail: "aarav.sharma@campus.edu",
+      participantName: "Pranav Sahu",
+      participantEmail: "pranav.sahu@campus.edu",
       affiliation: "B.Tech CSE, Year 3",
       status: "confirmed",
       registeredAt: "2026-12-11T10:30:00Z",
@@ -412,8 +412,8 @@ export const INITIAL_STATE: EventPulseState = {
       id: "reg-10",
       ticketCode: "EP-2611-K8S1",
       eventId: "evt-past-kubecon",
-      participantName: "Aarav Sharma",
-      participantEmail: "aarav.sharma@campus.edu",
+      participantName: "Pranav Sahu",
+      participantEmail: "pranav.sahu@campus.edu",
       affiliation: "B.Tech CSE, Year 3",
       status: "checked_in",
       registeredAt: "2026-11-20T09:00:00Z",
